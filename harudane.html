@@ -58,6 +58,24 @@
     min-height: 100vh;
   }
 
+  /* ---- TOPリンク(右上) ---- */
+  .top-link {
+    position: fixed;
+    top: 14px;
+    right: 33px;
+    z-index: 101;
+    font-size: 13px;
+    filter: url(#distortion-light);
+  }
+  .top-link a {
+    color: #0000EE;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .top-link a:hover {
+    text-decoration: none;
+  }
+
   /* ---- 右上ウィジェット(トップと共通) ---- */
   .picker {
     position: fixed;
@@ -392,6 +410,9 @@
   </defs>
 </svg>
 
+<!-- TOPリンク(右上) -->
+<div class="top-link"><a href="index.html">👈 TOP</a></div>
+
 <!-- 右上ウィジェット(トップと共通) -->
 <div class="picker">
   <div class="spectrum" id="spectrum">
@@ -457,7 +478,6 @@
   </div>
 
   <footer class="work-footer">
-    <a href="index.html">👈 TOP</a>
     <span>©ま⊃ぉｶゝぁすｶゝ</span>
   </footer>
 
