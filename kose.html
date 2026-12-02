@@ -91,6 +91,7 @@
     width: 260px;
     height: 32px;
     cursor: crosshair;
+    touch-action: none;
     background: linear-gradient(90deg,
       #e93325 0%, #f0e43c 14%, #59e13c 28%, #8ff5d2 41%,
       #86b2f8 52%, #1e14ec 65%, #8d1cf0 76%, #f22be2 88%, #e5384d 100%);
@@ -258,7 +259,7 @@
   /* ---- 作品タイトル ---- */
   .work-title {
     filter: url(#distortion-light);
-    margin-bottom: 48px;
+    margin-bottom: 24px;
     padding-top: 20px;
   }
 
@@ -385,11 +386,37 @@
 
   /* ---- mobile ---- */
   @media (max-width: 720px) {
+    .top-link {
+      top: 24px;
+      left: 24px;
+    }
+    .picker {
+      right: 24px;
+      top: 24px;
+      width: auto;
+    }
+    .spectrum, .copybar { display: none; }
+    .worksbar {
+      margin-top: 0;
+      line-height: 32px;
+      width: auto;
+      position: relative;
+    }
+    .worksbar .works-tree {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      width: 70vw;
+    }
+
     .works-tree a {
       font-size: 13px;
-      padding: 3px 0;
+      padding: 8px 0;
       line-height: 1.4;
-      filter: none;
+      filter: url(#distortion-light);
+    }
+    .work-content {
+      padding: 80px 24px 40px;
     }
   }
 </style>
