@@ -41,29 +41,15 @@
     background: var(--bg, #9daabe);
   }
 
-  /* スクロールバーも背景色に追従 */
+  /* スクロールバー */
   html {
     overflow-y: scroll;
-    scrollbar-color: var(--sb-thumb, #6e7785) var(--sb-track, #8a96a7);
   }
 
-  ::-webkit-scrollbar {
-    width: 14px;
-    height: 14px;
-    background: var(--sb-track, #8a96a7);
-  }
-
-  ::-webkit-scrollbar-track {
-    background: var(--sb-track, #8a96a7);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--sb-thumb, #6e7785);
-  }
-
-  ::-webkit-scrollbar-corner {
-    background: var(--sb-track, #8a96a7);
-  }
+  ::-webkit-scrollbar { width: 14px; height: 14px; background: var(--sb-track, #ddd); }
+  ::-webkit-scrollbar-track { background: var(--sb-track, #ddd); }
+  ::-webkit-scrollbar-thumb { background: var(--sb-thumb, #bbb); }
+  ::-webkit-scrollbar-corner { background: var(--sb-track, #ddd); }
 
   /* テキスト選択時: 背景の色相を180°回した色 */
   ::selection {
@@ -683,12 +669,12 @@
   function setColors(base) {
     const css = `rgb(${base[0]}, ${base[1]}, ${base[2]})`;
     const lum = luminance(base);
-    // スクロールバー: 背景色に連動。暗い背景では逆に明るく浮かせる
-    const dark = lum < 0.35;
-    const inv = shade(base, dark ? -0.35 : 0.3);
-    const track = shade(base, dark ? -0.15 : 0.12);
     // 選択色: 色相を180°回転
     const sel = rotateHue180(base);
+    // スクロールバー: selection色ベース、コントラスト強め
+    const selLum = luminance(sel);
+    const sbThumb = shade(sel, selLum > 0.4 ? 0.45 : -0.45);
+    const sbTrack = shade(sel, selLum > 0.4 ? -0.1 : 0.1);
     // 文字色: 常に色相を137°(黄金角)ずらした色。
     // 実際のコントラスト比を計算し、最低4.5:1を確保する
     const [h, s] = rgbToHsl(base);
@@ -722,8 +708,8 @@
     }
     const root = document.documentElement.style;
     root.setProperty('--bg', css);
-    root.setProperty('--sb-thumb', `rgb(${inv[0]}, ${inv[1]}, ${inv[2]})`);
-    root.setProperty('--sb-track', `rgb(${track[0]}, ${track[1]}, ${track[2]})`);
+    root.setProperty('--sb-thumb', `rgb(${sbThumb[0]}, ${sbThumb[1]}, ${sbThumb[2]})`);
+    root.setProperty('--sb-track', `rgb(${sbTrack[0]}, ${sbTrack[1]}, ${sbTrack[2]})`);
     root.setProperty('--sel', `rgb(${sel[0]}, ${sel[1]}, ${sel[2]})`);
     root.setProperty('--fg', `rgb(${fg[0]}, ${fg[1]}, ${fg[2]})`);
     return css;
