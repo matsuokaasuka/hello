@@ -35,13 +35,14 @@
   }
 
   html {
-    overflow-y: visible;
+    overflow-y: scroll;
+    scrollbar-color: var(--sb-thumb, #bbb) var(--sb-track, #ddd);
   }
 
-  ::-webkit-scrollbar { width: 14px; height: 14px; background: #ddd; }
-  ::-webkit-scrollbar-track { background: #ddd; }
-  ::-webkit-scrollbar-thumb { background: #bbb; }
-  ::-webkit-scrollbar-corner { background: #ddd; }
+  ::-webkit-scrollbar { width: 14px; height: 14px; background: var(--sb-track, #ddd); }
+  ::-webkit-scrollbar-track { background: var(--sb-track, #ddd); }
+  ::-webkit-scrollbar-thumb { background: var(--sb-thumb, #bbb); border-radius: 7px; border: 3px solid var(--sb-track, #ddd); }
+  ::-webkit-scrollbar-corner { background: var(--sb-track, #ddd); }
 
   ::selection {
     background: var(--sel, #beb19d);
@@ -510,6 +511,8 @@ function applyColor(h, s, l) {
   const root = document.documentElement;
   root.style.setProperty('--fg', fg);
   root.style.setProperty('--sel', sel);
+  root.style.setProperty('--sb-thumb', sbThumb);
+  root.style.setProperty('--sb-track', sbTrack);
 
   knob.style.background = bg;
   document.body.style.background = bg;
