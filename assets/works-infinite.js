@@ -2,9 +2,9 @@
    案件ページを開くと、その案件を先頭に、メニュー順で以降の全案件を
    1本の長いページとしてつなげて表示する（画像は loading="lazy" で順次読込）。
    案件と案件の間に、画面いっぱいの白いパネルを挿入：
-     - フォルダから次案件の1枚目画像が迫り出す（スクロールで入った瞬間に動く）
+     - 上下に線（歪みフィルター、スクロールで伸びる）
      - 通し番号（03 / 20）
-     - 次案件名（歪みフィルター、控えめサイズ）
+     - 次案件名
    スクロール位置に応じて URL とタブのタイトルを現在の案件へ更新。 */
 (function () {
   'use strict';
@@ -49,30 +49,19 @@
 
   var style = document.createElement('style');
   style.textContent =
-    '.work-divider{height:100vh;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;box-sizing:border-box;}' +
-    '.work-divider-inner{display:flex;flex-direction:column;align-items:center;gap:22px;color:#000;' +
+    '.work-divider{height:100vh;background:#fff;display:flex;align-items:center;justify-content:center;' +
+    'padding:0 24px;box-sizing:border-box;}' +
+    '.wd-band{width:min(1000px,92vw);color:#000;text-align:center;' +
     'font-family:"redaction-35","dnp-shuei-gothic-gin-std","Noto Sans JP",sans-serif;}' +
-    // フォルダ + はみ出す画像
-    '.wd-folderstack{position:relative;width:240px;height:188px;margin:0 auto;}' +
-    '.wd-folder-tab{position:absolute;left:16px;top:18px;width:84px;height:20px;background:#c2c7cc;border-radius:6px 6px 0 0;z-index:0;}' +
-    '.wd-folder-back{position:absolute;left:0;right:0;top:30px;bottom:0;background:#ccd1d6;border-radius:9px;z-index:0;}' +
-    '.wd-thumb{position:absolute;left:50%;bottom:20px;width:190px;height:150px;object-fit:cover;' +
-    'transform:translateX(-50%) translateY(58px);z-index:1;border-radius:3px;background:#eee;' +
-    'box-shadow:0 3px 10px rgba(0,0,0,.20);opacity:0;' +
-    'transition:transform .6s cubic-bezier(.2,.85,.25,1) .1s,opacity .4s ease .1s;}' +
-    '.wd-folder-front{position:absolute;left:0;right:0;bottom:0;height:116px;background:#dde2e7;' +
-    'border-radius:9px;z-index:2;box-shadow:0 -1px 0 rgba(0,0,0,.06) inset;}' +
-    '.work-divider.is-active .wd-thumb{transform:translateX(-50%) translateY(0);opacity:1;}' +
-    // テキスト
-    '.wd-meta{display:flex;align-items:center;gap:16px;filter:url(#distortion-light);' +
-    'opacity:0;transform:translateY(14px);transition:opacity .45s ease .18s,transform .45s ease .18s;}' +
-    '.wd-next{font-size:14px;letter-spacing:0.45em;text-indent:0.45em;}' +
-    '.wd-index{font-size:14px;letter-spacing:0.12em;}' +
-    '.wd-title{font-size:clamp(22px,3.4vw,46px);font-weight:700;line-height:1.15;' +
-    'filter:url(#distortion-light);opacity:0;transform:translateY(16px);' +
-    'transition:opacity .5s ease .26s,transform .5s ease .26s;}' +
-    '.work-divider.is-active .wd-meta,' +
-    '.work-divider.is-active .wd-title{opacity:1;transform:none;}';
+    '.wd-rule{height:2px;background:#000;filter:url(#distortion-light);' +
+    'transform:scaleX(0);transition:transform .6s cubic-bezier(.2,.8,.2,1);}' +
+    '.work-divider.is-active .wd-rule{transform:scaleX(1);}' +
+    '.wd-body{padding:30px 0;opacity:0;transform:translateY(14px);' +
+    'transition:opacity .5s ease .18s,transform .5s ease .18s;}' +
+    '.work-divider.is-active .wd-body{opacity:1;transform:none;}' +
+    '.wd-index{font-size:14px;letter-spacing:0.14em;margin-bottom:16px;filter:url(#distortion-light);}' +
+    '.wd-title{font-size:clamp(24px,3.6vw,52px);font-weight:700;line-height:1.2;' +
+    'filter:url(#distortion-light);}';
   document.head.appendChild(style);
 
   var curFooter = mainEl.querySelector('.work-footer');
@@ -81,49 +70,35 @@
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-  function makeDivider(slug, title, imgSrc) {
+  function makeDivider(slug, title) {
     var num = ORDER.indexOf(slug) + 1;
     var div = document.createElement('div');
     div.className = 'work-divider';
 
-    var inner = document.createElement('div');
-    inner.className = 'work-divider-inner';
+    var band = document.createElement('div');
+    band.className = 'wd-band';
 
-    var stack = document.createElement('div');
-    stack.className = 'wd-folderstack';
-    var tab = document.createElement('div'); tab.className = 'wd-folder-tab';
-    var back = document.createElement('div'); back.className = 'wd-folder-back';
-    var front = document.createElement('div'); front.className = 'wd-folder-front';
-    stack.appendChild(tab);
-    stack.appendChild(back);
-    if (imgSrc) {
-      var thumb = document.createElement('img');
-      thumb.className = 'wd-thumb';
-      thumb.src = imgSrc;
-      thumb.alt = '';
-      stack.appendChild(thumb);
-    }
-    stack.appendChild(front);
+    var ruleTop = document.createElement('div');
+    ruleTop.className = 'wd-rule';
 
-    var meta = document.createElement('div');
-    meta.className = 'wd-meta';
-    var next = document.createElement('span');
-    next.className = 'wd-next';
-    next.textContent = 'NEXT';
-    var index = document.createElement('span');
+    var body = document.createElement('div');
+    body.className = 'wd-body';
+    var index = document.createElement('div');
     index.className = 'wd-index';
     index.textContent = pad2(num) + ' / ' + pad2(total);
-    meta.appendChild(next);
-    meta.appendChild(index);
-
-    var t = document.createElement('span');
+    var t = document.createElement('div');
     t.className = 'wd-title';
     t.textContent = title || '';
+    body.appendChild(index);
+    body.appendChild(t);
 
-    inner.appendChild(stack);
-    inner.appendChild(meta);
-    inner.appendChild(t);
-    div.appendChild(inner);
+    var ruleBottom = document.createElement('div');
+    ruleBottom.className = 'wd-rule';
+
+    band.appendChild(ruleTop);
+    band.appendChild(body);
+    band.appendChild(ruleBottom);
+    div.appendChild(band);
     return div;
   }
 
@@ -155,10 +130,7 @@
       var f = content.querySelector('.work-footer');
       if (f) f.parentNode.removeChild(f);
 
-      var im = content.querySelector('.work-images img');
-      var imgSrc = im ? im.getAttribute('src') : '';
-
-      var divider = makeDivider(results[r].slug, titleMap[results[r].slug], imgSrc);
+      var divider = makeDivider(results[r].slug, titleMap[results[r].slug]);
       dividers.push(divider);
       frag.appendChild(divider);
 
