@@ -2,7 +2,7 @@
    案件ページを開くと、その案件を先頭に、メニュー順で以降の全案件を
    1本の長いページとしてつなげて表示する（画像は loading="lazy" で順次読込）。
    案件と案件の間に、画面いっぱいの白いパネルを挿入：
-     - 上下に線（歪みフィルター、スクロールで伸びる）
+     - 上に線（コンテンツ幅いっぱい、歪みフィルター）
      - 通し番号（03 / 20）
      - 次案件名
    スクロール位置に応じて URL とタブのタイトルを現在の案件へ更新。 */
@@ -49,19 +49,15 @@
 
   var style = document.createElement('style');
   style.textContent =
-    '.work-divider{height:100vh;background:#fff;display:flex;align-items:center;justify-content:center;' +
-    'padding:0 24px;box-sizing:border-box;}' +
-    '.wd-band{width:min(1000px,92vw);color:#000;text-align:center;' +
+    '.work-divider{height:100vh;background:#fff;display:flex;align-items:center;justify-content:center;box-sizing:border-box;}' +
+    '.wd-band{width:100%;max-width:1400px;margin:0 auto;padding:0 58px;box-sizing:border-box;' +
+    'color:#000;text-align:center;' +
     'font-family:"redaction-35","dnp-shuei-gothic-gin-std","Noto Sans JP",sans-serif;}' +
-    '.wd-rule{height:2px;background:#000;filter:url(#distortion-light);' +
-    'transform:scaleX(0);transition:transform .6s cubic-bezier(.2,.8,.2,1);}' +
-    '.work-divider.is-active .wd-rule{transform:scaleX(1);}' +
-    '.wd-body{padding:30px 0;opacity:0;transform:translateY(14px);' +
-    'transition:opacity .5s ease .18s,transform .5s ease .18s;}' +
-    '.work-divider.is-active .wd-body{opacity:1;transform:none;}' +
+    '.wd-rule{height:2px;background:#000;filter:url(#distortion-light);}' +
+    '.wd-body{padding:30px 0;}' +
     '.wd-index{font-size:14px;letter-spacing:0.14em;margin-bottom:16px;filter:url(#distortion-light);}' +
-    '.wd-title{font-size:clamp(24px,3.6vw,52px);font-weight:700;line-height:1.2;' +
-    'filter:url(#distortion-light);}';
+    '.wd-title{font-size:clamp(24px,3.6vw,52px);font-weight:700;line-height:1.2;filter:url(#distortion-light);}' +
+    '@media (max-width:720px){.wd-band{padding:0 24px;}}';
   document.head.appendChild(style);
 
   var curFooter = mainEl.querySelector('.work-footer');
@@ -78,8 +74,8 @@
     var band = document.createElement('div');
     band.className = 'wd-band';
 
-    var ruleTop = document.createElement('div');
-    ruleTop.className = 'wd-rule';
+    var rule = document.createElement('div');
+    rule.className = 'wd-rule';
 
     var body = document.createElement('div');
     body.className = 'wd-body';
@@ -92,22 +88,11 @@
     body.appendChild(index);
     body.appendChild(t);
 
-    var ruleBottom = document.createElement('div');
-    ruleBottom.className = 'wd-rule';
-
-    band.appendChild(ruleTop);
+    band.appendChild(rule);
     band.appendChild(body);
-    band.appendChild(ruleBottom);
     div.appendChild(band);
     return div;
   }
-
-  var divIO = new IntersectionObserver(function (entries) {
-    for (var d = 0; d < entries.length; d++) {
-      if (entries[d].isIntersecting) entries[d].target.classList.add('is-active');
-      else entries[d].target.classList.remove('is-active');
-    }
-  }, { threshold: 0.4 });
 
   var slugs = [];
   for (var n = 1; n < total; n++) {
@@ -121,7 +106,6 @@
       .catch(function () { return { slug: slug, html: null }; });
   })).then(function (results) {
     var frag = document.createDocumentFragment();
-    var dividers = [];
     for (var r = 0; r < results.length; r++) {
       if (!results[r].html) continue;
       var doc = new DOMParser().parseFromString(results[r].html, 'text/html');
@@ -130,9 +114,7 @@
       var f = content.querySelector('.work-footer');
       if (f) f.parentNode.removeChild(f);
 
-      var divider = makeDivider(results[r].slug, titleMap[results[r].slug]);
-      dividers.push(divider);
-      frag.appendChild(divider);
+      frag.appendChild(makeDivider(results[r].slug, titleMap[results[r].slug]));
 
       var sec = document.createElement('section');
       sec.className = 'work-content';
@@ -149,6 +131,5 @@
 
     var secs = document.querySelectorAll('section.work-content');
     for (var s = 0; s < secs.length; s++) secIO.observe(secs[s]);
-    for (var p = 0; p < dividers.length; p++) divIO.observe(dividers[p]);
   });
 })();
