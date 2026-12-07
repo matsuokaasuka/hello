@@ -55,8 +55,7 @@
     'font-family:"redaction-35","dnp-shuei-gothic-gin-std","Noto Sans JP",sans-serif;}' +
     '.wd-rule{height:2px;background:#000;filter:url(#distortion-light);}' +
     '.wd-body{padding:30px 0;}' +
-    '.wd-index{font-size:14px;letter-spacing:0.14em;margin-bottom:16px;filter:url(#distortion-light);}' +
-    '.wd-title{font-size:clamp(24px,3.6vw,52px);font-weight:700;line-height:1.2;filter:url(#distortion-light);}' +
+    '.wd-index{font-size:14px;letter-spacing:0.14em;filter:url(#distortion-light);}' +
     '@media (max-width:720px){.wd-band{padding:0 24px;}}';
   document.head.appendChild(style);
 
@@ -66,7 +65,7 @@
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-  function makeDivider(slug, title) {
+  function makeDivider(slug) {
     var num = ORDER.indexOf(slug) + 1;
     var div = document.createElement('div');
     div.className = 'work-divider';
@@ -82,11 +81,7 @@
     var index = document.createElement('div');
     index.className = 'wd-index';
     index.textContent = pad2(num) + ' / ' + pad2(total);
-    var t = document.createElement('div');
-    t.className = 'wd-title';
-    t.textContent = title || '';
     body.appendChild(index);
-    body.appendChild(t);
 
     band.appendChild(rule);
     band.appendChild(body);
@@ -114,7 +109,7 @@
       var f = content.querySelector('.work-footer');
       if (f) f.parentNode.removeChild(f);
 
-      frag.appendChild(makeDivider(results[r].slug, titleMap[results[r].slug]));
+      frag.appendChild(makeDivider(results[r].slug));
 
       var sec = document.createElement('section');
       sec.className = 'work-content';
