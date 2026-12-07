@@ -37,9 +37,9 @@
     '.wn-row a{color:#0000EE;text-decoration:underline;text-underline-offset:3px;}' +
     '.wn-row a:hover{text-decoration:none;}' +
     '.wn-top{justify-self:start;}' +
-    '.wn-next{justify-self:center;font-size:18px;letter-spacing:0.08em;}' +
+    '.wn-next{justify-self:center;letter-spacing:0.08em;}' +
     '.wn-copy{justify-self:end;color:var(--fg,#000);}' +
-    '@media (max-width:720px){.wn-row{font-size:12px;}.wn-next{font-size:15px;}}';
+    '@media (max-width:720px){.wn-row{font-size:12px;}}';
   document.head.appendChild(style);
 
   var nav = document.createElement('nav');
