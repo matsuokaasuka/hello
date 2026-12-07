@@ -57,7 +57,6 @@
     '.wd-body{padding:30px 0;}' +
     '.wd-index{font-size:14px;letter-spacing:0.14em;margin-bottom:16px;filter:url(#distortion-light);}' +
     '.wd-title{font-size:clamp(24px,3.6vw,52px);font-weight:700;line-height:1.2;filter:url(#distortion-light);}' +
-    '.wd-year{font-size:15px;letter-spacing:0.08em;opacity:0.6;margin-top:12px;filter:url(#distortion-light);}' +
     '@media (max-width:720px){.wd-band{padding:0 24px;}}';
   document.head.appendChild(style);
 
@@ -67,7 +66,7 @@
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-  function makeDivider(slug, title, year) {
+  function makeDivider(slug, title) {
     var num = ORDER.indexOf(slug) + 1;
     var div = document.createElement('div');
     div.className = 'work-divider';
@@ -88,12 +87,6 @@
     t.textContent = title || '';
     body.appendChild(index);
     body.appendChild(t);
-    if (year) {
-      var y = document.createElement('div');
-      y.className = 'wd-year';
-      y.textContent = year;
-      body.appendChild(y);
-    }
 
     band.appendChild(rule);
     band.appendChild(body);
@@ -121,13 +114,7 @@
       var f = content.querySelector('.work-footer');
       if (f) f.parentNode.removeChild(f);
 
-      // 年号を取り出して区切りへ（案件側の見出しは重複するので隠す）
-      var yearEl = content.querySelector('.work-title .year');
-      var year = yearEl ? yearEl.textContent.trim() : '';
-      var titleEl = content.querySelector('.work-title');
-      if (titleEl) titleEl.parentNode.removeChild(titleEl);
-
-      frag.appendChild(makeDivider(results[r].slug, titleMap[results[r].slug], year));
+      frag.appendChild(makeDivider(results[r].slug, titleMap[results[r].slug]));
 
       var sec = document.createElement('section');
       sec.className = 'work-content';
