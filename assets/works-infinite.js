@@ -2,14 +2,13 @@
    案件ページを開くと、その案件を先頭に、メニュー順で以降の全案件を
    1本の長いページとしてつなげて表示する（画像は loading="lazy" で順次読込）。
    案件と案件の間に、画面いっぱいの白いパネルを挿入：
-     - 特大の次案件名（歪みフィルター）
-     - 通し番号（09 / 20）
-     - スクロールで入った瞬間にフォルダが開き（📁→📂）、文字がフワッと出る
+     - フォルダから次案件の1枚目画像が迫り出す（スクロールで入った瞬間に動く）
+     - 通し番号（03 / 20）
+     - 次案件名（歪みフィルター、控えめサイズ）
    スクロール位置に応じて URL とタブのタイトルを現在の案件へ更新。 */
 (function () {
   'use strict';
 
-  // メニュー順（index.html の worksTree と同じ並び）
   var ORDER = [
     'mido', 'cpl', 'ffa', 'sugyoibaito', 'sh', 'hugtics', 'honyoubi',
     'fsb', 'isepan_2021', 'astigu', 'table', 'harudane', 'wacoal',
@@ -25,7 +24,6 @@
   var mainEl = document.querySelector('main.work-content');
   if (!mainEl) return;
 
-  // スラッグ→タイトル（メニューのリンクから）
   var titleMap = {};
   var menuLinks = document.querySelectorAll('.works-tree a');
   for (var i = 0; i < menuLinks.length; i++) {
@@ -36,7 +34,6 @@
   var total = ORDER.length;
   mainEl.dataset.slug = curSlug;
 
-  // スクロールで見えている案件に合わせて URL・タイトルを更新
   var secIO = new IntersectionObserver(function (entries) {
     for (var j = 0; j < entries.length; j++) {
       if (!entries[j].isIntersecting) continue;
@@ -50,44 +47,63 @@
 
   if (total <= 1) return;
 
-  // 区切りパネルのスタイルを注入（HTML側は触らない）
   var style = document.createElement('style');
   style.textContent =
     '.work-divider{height:100vh;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;box-sizing:border-box;}' +
-    '.work-divider-inner{display:flex;flex-direction:column;align-items:center;gap:20px;color:#000;' +
-    'filter:url(#distortion-light);' +
+    '.work-divider-inner{display:flex;flex-direction:column;align-items:center;gap:22px;color:#000;' +
     'font-family:"redaction-35","dnp-shuei-gothic-gin-std","Noto Sans JP",sans-serif;}' +
-    '.wd-folder{font-size:72px;line-height:1;opacity:0;transform:translateY(16px);' +
-    'transition:opacity .45s ease,transform .45s ease;}' +
-    '.wd-meta{display:flex;align-items:center;gap:18px;opacity:0;transform:translateY(16px);' +
-    'transition:opacity .45s ease .08s,transform .45s ease .08s;}' +
-    '.wd-next{font-size:15px;letter-spacing:0.45em;text-indent:0.45em;}' +
-    '.wd-index{font-size:15px;letter-spacing:0.12em;}' +
-    '.wd-title{font-size:clamp(40px,9vw,120px);font-weight:700;line-height:1.05;' +
-    'opacity:0;transform:translateY(26px);transition:opacity .55s ease .16s,transform .55s ease .16s;}' +
-    '.work-divider.is-active .wd-folder,' +
+    // フォルダ + はみ出す画像
+    '.wd-folderstack{position:relative;width:240px;height:188px;margin:0 auto;}' +
+    '.wd-folder-tab{position:absolute;left:16px;top:18px;width:84px;height:20px;background:#c2c7cc;border-radius:6px 6px 0 0;z-index:0;}' +
+    '.wd-folder-back{position:absolute;left:0;right:0;top:30px;bottom:0;background:#ccd1d6;border-radius:9px;z-index:0;}' +
+    '.wd-thumb{position:absolute;left:50%;bottom:20px;width:190px;height:150px;object-fit:cover;' +
+    'transform:translateX(-50%) translateY(58px);z-index:1;border-radius:3px;background:#eee;' +
+    'box-shadow:0 3px 10px rgba(0,0,0,.20);opacity:0;' +
+    'transition:transform .6s cubic-bezier(.2,.85,.25,1) .1s,opacity .4s ease .1s;}' +
+    '.wd-folder-front{position:absolute;left:0;right:0;bottom:0;height:116px;background:#dde2e7;' +
+    'border-radius:9px;z-index:2;box-shadow:0 -1px 0 rgba(0,0,0,.06) inset;}' +
+    '.work-divider.is-active .wd-thumb{transform:translateX(-50%) translateY(0);opacity:1;}' +
+    // テキスト
+    '.wd-meta{display:flex;align-items:center;gap:16px;filter:url(#distortion-light);' +
+    'opacity:0;transform:translateY(14px);transition:opacity .45s ease .18s,transform .45s ease .18s;}' +
+    '.wd-next{font-size:14px;letter-spacing:0.45em;text-indent:0.45em;}' +
+    '.wd-index{font-size:14px;letter-spacing:0.12em;}' +
+    '.wd-title{font-size:clamp(22px,3.4vw,46px);font-weight:700;line-height:1.15;' +
+    'filter:url(#distortion-light);opacity:0;transform:translateY(16px);' +
+    'transition:opacity .5s ease .26s,transform .5s ease .26s;}' +
     '.work-divider.is-active .wd-meta,' +
     '.work-divider.is-active .wd-title{opacity:1;transform:none;}';
   document.head.appendChild(style);
 
-  // 現在ページのフッターを再利用し、最後に1つだけ出す
   var curFooter = mainEl.querySelector('.work-footer');
   var footerHTML = curFooter ? curFooter.innerHTML : '';
   if (curFooter) curFooter.style.display = 'none';
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-  function makeDivider(slug, title) {
-    var num = ORDER.indexOf(slug) + 1; // メニュー上の通し番号
+  function makeDivider(slug, title, imgSrc) {
+    var num = ORDER.indexOf(slug) + 1;
     var div = document.createElement('div');
     div.className = 'work-divider';
 
     var inner = document.createElement('div');
     inner.className = 'work-divider-inner';
 
-    var folder = document.createElement('span');
-    folder.className = 'wd-folder';
-    folder.textContent = '📁'; // 📁 閉じた状態
+    var stack = document.createElement('div');
+    stack.className = 'wd-folderstack';
+    var tab = document.createElement('div'); tab.className = 'wd-folder-tab';
+    var back = document.createElement('div'); back.className = 'wd-folder-back';
+    var front = document.createElement('div'); front.className = 'wd-folder-front';
+    stack.appendChild(tab);
+    stack.appendChild(back);
+    if (imgSrc) {
+      var thumb = document.createElement('img');
+      thumb.className = 'wd-thumb';
+      thumb.src = imgSrc;
+      thumb.alt = '';
+      stack.appendChild(thumb);
+    }
+    stack.appendChild(front);
 
     var meta = document.createElement('div');
     meta.className = 'wd-meta';
@@ -104,29 +120,20 @@
     t.className = 'wd-title';
     t.textContent = title || '';
 
-    inner.appendChild(folder);
+    inner.appendChild(stack);
     inner.appendChild(meta);
     inner.appendChild(t);
     div.appendChild(inner);
     return div;
   }
 
-  // 区切りが画面に入ったらフォルダを開き、文字をフワッと出す（出入りで再生）
   var divIO = new IntersectionObserver(function (entries) {
     for (var d = 0; d < entries.length; d++) {
-      var el = entries[d].target;
-      var fo = el.querySelector('.wd-folder');
-      if (entries[d].isIntersecting) {
-        el.classList.add('is-active');
-        if (fo) fo.textContent = '📂'; // 📂 開く
-      } else {
-        el.classList.remove('is-active');
-        if (fo) fo.textContent = '📁'; // 📁 閉じる
-      }
+      if (entries[d].isIntersecting) entries[d].target.classList.add('is-active');
+      else entries[d].target.classList.remove('is-active');
     }
   }, { threshold: 0.4 });
 
-  // 以降の全案件をメニュー順で取得
   var slugs = [];
   for (var n = 1; n < total; n++) {
     slugs.push(ORDER[(startIdx + n) % total]);
@@ -148,7 +155,10 @@
       var f = content.querySelector('.work-footer');
       if (f) f.parentNode.removeChild(f);
 
-      var divider = makeDivider(results[r].slug, titleMap[results[r].slug]);
+      var im = content.querySelector('.work-images img');
+      var imgSrc = im ? im.getAttribute('src') : '';
+
+      var divider = makeDivider(results[r].slug, titleMap[results[r].slug], imgSrc);
       dividers.push(divider);
       frag.appendChild(divider);
 
