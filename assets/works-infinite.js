@@ -40,7 +40,9 @@
     '.wn-top{justify-self:start;}' +
     '.wn-center{justify-self:center;display:flex;gap:40px;align-items:center;letter-spacing:0.08em;}' +
     '.wn-copy{justify-self:end;color:var(--fg,#000);}' +
-    '@media (max-width:720px){.wn-row{font-size:12px;}.wn-center{gap:24px;}}';
+    '.wn-copy-short{display:none;}' +
+    '@media (max-width:720px){.wn-row{font-size:12px;}.wn-center{gap:24px;}' +
+    '.wn-copy-full{display:none;}.wn-copy-short{display:inline;}}';
   document.head.appendChild(style);
 
   var nav = document.createElement('nav');
@@ -53,7 +55,7 @@
         '<a class="wn-prev" href="' + prevSlug + '.html">← PREV</a>' +
         '<a class="wn-next" href="' + nextSlug + '.html">NEXT →</a>' +
       '</span>' +
-      '<span class="wn-copy">© matsuoka asuka</span>' +
+      '<span class="wn-copy"><span class="wn-copy-full">© matsuoka asuka</span><span class="wn-copy-short">© ma</span></span>' +
     '</div>' +
     '<div class="wn-rule"></div>';
 
