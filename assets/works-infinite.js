@@ -24,6 +24,7 @@
 
   var total = ORDER.length;
   var nextSlug = ORDER[(startIdx + 1) % total];
+  var prevSlug = ORDER[(startIdx - 1 + total) % total];
 
   var footer = mainEl.querySelector('.work-footer');
 
@@ -37,9 +38,9 @@
     '.wn-row a{color:#0000EE;text-decoration:underline;text-underline-offset:3px;}' +
     '.wn-row a:hover{text-decoration:none;}' +
     '.wn-top{justify-self:start;}' +
-    '.wn-next{justify-self:center;letter-spacing:0.08em;}' +
+    '.wn-center{justify-self:center;display:flex;gap:40px;align-items:center;letter-spacing:0.08em;}' +
     '.wn-copy{justify-self:end;color:var(--fg,#000);}' +
-    '@media (max-width:720px){.wn-row{font-size:12px;}}';
+    '@media (max-width:720px){.wn-row{font-size:12px;}.wn-center{gap:24px;}}';
   document.head.appendChild(style);
 
   var nav = document.createElement('nav');
@@ -47,8 +48,11 @@
   nav.innerHTML =
     '<div class="wn-rule"></div>' +
     '<div class="wn-row">' +
-      '<a class="wn-top" href="index.html">👈 TOP</a>' +
-      '<a class="wn-next" href="' + nextSlug + '.html">NEXT 👉️</a>' +
+      '<a class="wn-top" href="index.html">TOP</a>' +
+      '<span class="wn-center">' +
+        '<a class="wn-prev" href="' + prevSlug + '.html">← PREV</a>' +
+        '<a class="wn-next" href="' + nextSlug + '.html">NEXT →</a>' +
+      '</span>' +
       '<span class="wn-copy">© matsuoka asuka</span>' +
     '</div>' +
     '<div class="wn-rule"></div>';
