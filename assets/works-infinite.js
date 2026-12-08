@@ -8,7 +8,7 @@
   'use strict';
 
   var ORDER = [
-    'mido', 'cpl', 'ffa', 'sugyoibaito', 'sh', 'hugtics', 'honyoubi',
+    'ginzawakiya', 'mido', 'cpl', 'ffa', 'sugyoibaito', 'sh', 'hugtics', 'honyoubi',
     'fsb', 'isepan_2021', 'astigu', 'table', 'harudane', 'wacoal',
     'yayoiken', 'irodorisai', 'kose', 'xmas_2020', 'xmas_2019',
     'isepan_2019', 'pfq'
