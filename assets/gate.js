@@ -1,4 +1,5 @@
 /* 簡易パスワードゲート（擬似）
+   見た目は website リポジトリのゲート画面を踏襲。
    同一サイト内で一度入力すれば、セッション中は他ページも再入力不要（sessionStorage共有）。
    ※静的サイトのため、ソースを見れば中身は参照可能な"擬似"保護です。 */
 (function () {
@@ -17,14 +18,19 @@
     'body{visibility:hidden!important}' +
     '#ma-gate{visibility:visible!important}' +
     '#ma-gate{position:fixed;inset:0;z-index:2147483647;background:#fff;' +
-    'display:flex;align-items:center;justify-content:center;' +
-    'font-family:"Noto Sans JP",sans-serif;}' +
-    '#ma-gate form{display:flex;flex-direction:column;align-items:center;gap:16px;width:min(300px,80vw);}' +
-    '#ma-gate input{width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;' +
-    'border:1px solid #000;border-radius:0;outline:none;text-align:center;letter-spacing:0.2em;}' +
-    '#ma-gate button{width:100%;padding:12px 14px;font-size:14px;letter-spacing:0.1em;' +
-    'background:#000;color:#fff;border:none;border-radius:0;cursor:pointer;}' +
-    '#ma-gate .ma-err{font-size:12px;color:#c00;min-height:1em;letter-spacing:0.05em;}';
+    'display:grid;place-items:center;padding:0 16px;box-sizing:border-box;' +
+    'font-family:"neue-haas-grotesk-display","Noto Sans JP",sans-serif;' +
+    'font-weight:400;letter-spacing:0.08em;color:#000;}' +
+    '#ma-gate p{text-align:center;font-size:16px;margin:0 0 20px;word-break:break-word;}' +
+    '#ma-gate form{display:grid;grid-template-columns:250px auto;grid-column-gap:5px;}' +
+    '#ma-gate input{font-size:16px;font-weight:400;width:100%;height:40px;box-sizing:border-box;' +
+    'border-radius:2px;color:#000;background:#fff;padding:0 10px;}' +
+    '#ma-gate input[type="password"]{border:1px solid #000;}' +
+    '#ma-gate input[type="password"]::placeholder{color:#bdbdbd;}' +
+    '#ma-gate input[type="submit"]{width:85px;padding:0;background:#000;color:#fff;' +
+    'border:1px solid #000;cursor:pointer;letter-spacing:0.08em;}' +
+    '@media (max-width:500px){#ma-gate form{grid-template-columns:200px auto;}' +
+    '#ma-gate input[type="submit"]{width:80px;}}';
   document.head.appendChild(style);
 
   async function sha256(str) {
@@ -38,21 +44,22 @@
     var g = document.createElement('div');
     g.id = 'ma-gate';
     g.innerHTML =
-      '<form autocomplete="off">' +
-      '<input type="password" inputmode="numeric" autocomplete="off" aria-label="password" placeholder="PASSWORD">' +
-      '<button type="submit">ENTER</button>' +
-      '<div class="ma-err"></div>' +
-      '</form>';
+      '<div class="ma-gate-wrapper">' +
+      '<p id="ma-gate-msg">Please enter the password \uD83D\uDD10</p>' +
+      '<form id="ma-gate-form" autocomplete="off">' +
+      '<input type="password" placeholder="password" id="ma-gate-input" inputmode="numeric" autocomplete="off">' +
+      '<input type="submit" value="GO" id="ma-gate-btn">' +
+      '</form>' +
+      '</div>';
     document.body.appendChild(g);
 
     var form = g.querySelector('form');
-    var input = g.querySelector('input');
-    var err = g.querySelector('.ma-err');
+    var input = g.querySelector('#ma-gate-input');
+    var msg = g.querySelector('#ma-gate-msg');
     input.focus();
 
     form.addEventListener('submit', async function (ev) {
       ev.preventDefault();
-      err.textContent = '';
       var ok = false;
       try { ok = (await sha256(input.value)) === HASH; } catch (e) {}
       if (ok) {
@@ -60,7 +67,7 @@
         g.parentNode.removeChild(g);
         style.parentNode.removeChild(style);
       } else {
-        err.textContent = 'パスワードが違います';
+        msg.innerHTML = 'Wrong password. Try again \uD83C\uDF00';
         input.value = '';
         input.focus();
       }
