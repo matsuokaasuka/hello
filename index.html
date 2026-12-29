@@ -109,8 +109,8 @@
     text-decoration: underline;
   }
 
-  .block a:hover {
-    text-decoration: none;
+  @media (hover: hover) {
+    .block a:hover { text-decoration: none; }
   }
 
   /* ---- 放置/タブ離脱で文字がくつろぐ ---- */
@@ -1000,6 +1000,15 @@
         '<p class="en">' + long + '</p>';
     }
   }
+
+  // 背景に敷き詰めた案件名リンクは、どこをタップしてもその案件ページへ飛ぶ
+  grid.addEventListener('click', function (e) {
+    const a = e.target.closest('a[href]');
+    if (a && grid.contains(a)) {
+      e.preventDefault();
+      window.location.href = a.getAttribute('href');
+    }
+  });
 
   let projectHoverActive = false;
   worksTree.querySelectorAll('a').forEach(function(link) {
