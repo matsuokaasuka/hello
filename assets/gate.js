@@ -37,14 +37,14 @@
     '#ma-gate form{display:grid;grid-template-columns:minmax(0,1fr) 60px;grid-column-gap:5px;width:0;min-width:100%;}' +
     '#ma-gate input{font-family:inherit;font-size:16px;font-weight:400;width:100%;height:40px;box-sizing:border-box;' +
     'border-radius:2px;color:#000;background:#fff;padding:0 10px;}' +
-    '#ma-gate input[type="password"]{border:1px solid #000;}' +
+    '#ma-gate .ma-gate-field input{border:1px solid #000;}' +
     // Safariが入力欄の右端に出す鍵マークを消す
     '#ma-gate input::-webkit-credentials-auto-fill-button{display:none!important;visibility:hidden;pointer-events:none;position:absolute;right:0;}' +
     // 選択中は標準の青い枠ではなく、黒の太線にする（内側に足すので位置はずれない）
     '#ma-gate input:focus{outline:none;}' +
-    '#ma-gate input[type="password"]:focus{box-shadow:inset 0 0 0 1px #000;}' +
+    '#ma-gate .ma-gate-field input:focus{box-shadow:inset 0 0 0 1px #000;}' +
     '#ma-gate input[type="submit"]:focus-visible{box-shadow:inset 0 0 0 2px #fff;}' +
-    '#ma-gate input[type="password"]::placeholder{color:#bdbdbd;}' +
+    '#ma-gate .ma-gate-field input::placeholder{color:#bdbdbd;}' +
     // 本物の文字は透明にして、上に絵文字を重ねる
     '#ma-gate .ma-gate-field{position:relative;display:block;}' +
     '#ma-gate .has-value input{color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;}' +
@@ -129,7 +129,7 @@
       '<p id="ma-gate-msg">Please enter the password \uD83D\uDD10</p>' +
       '<form id="ma-gate-form" autocomplete="off">' +
       '<span class="ma-gate-field">' +
-      '<input type="password" placeholder="password" aria-label="password" id="ma-gate-input" inputmode="numeric" autocomplete="off">' +
+      '<input type="text" placeholder="password" aria-label="password" id="ma-gate-input" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true">' +
       '<span class="ma-gate-emoji" aria-hidden="true"></span>' +
       '</span>' +
       '<input type="submit" value="GO" id="ma-gate-btn">' +
