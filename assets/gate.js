@@ -45,6 +45,8 @@
     '#ma-gate input{font-family:inherit;font-size:16px;font-weight:400;width:100%;height:40px;box-sizing:border-box;' +
     'border-radius:2px;color:#000;background:#fff;padding:0 10px;}' +
     '#ma-gate input[type="password"]{border:1px solid #000;}' +
+    // Safariが入力欄の右端に出す鍵マークを消す
+    '#ma-gate input::-webkit-credentials-auto-fill-button{display:none!important;visibility:hidden;pointer-events:none;position:absolute;right:0;}' +
     // 選択中は標準の青い枠ではなく、黒の太線にする（内側に足すので位置はずれない）
     '#ma-gate input:focus{outline:none;}' +
     '#ma-gate input[type="password"]:focus{box-shadow:inset 0 0 0 1px #000;}' +
@@ -55,7 +57,7 @@
     '#ma-gate .has-value input{color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;}' +
     '#ma-gate .has-value input::selection{background:transparent;}' +
     '#ma-gate .ma-gate-emoji{position:absolute;inset:0 10px;overflow:hidden;white-space:nowrap;' +
-    'line-height:40px;font-size:12px;letter-spacing:2px;pointer-events:none;user-select:none;-webkit-user-select:none;' +
+    'line-height:40px;font-size:14px;letter-spacing:2px;pointer-events:none;user-select:none;-webkit-user-select:none;' +
     'font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}' +
     '#ma-gate input[type="submit"]{width:100%;-webkit-appearance:none;appearance:none;padding:0;background:#000;color:#fff;' +
     'border:1px solid #000;cursor:pointer;letter-spacing:0.08em;}' +
