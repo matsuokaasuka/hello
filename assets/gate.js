@@ -12,6 +12,18 @@
     if (sessionStorage.getItem(KEY) === '1') return;
   } catch (e) {}
 
+  // 入力した文字の代わりに出す絵文字
+  // （国旗・政治・宗教・お酒・武器・隠語を連想させるものは入れない）
+  var EMOJI = [
+    '🌱', '🌷', '🌼', '🍀', '🍓', '🍋', '🍊', '🥝', '🍇',
+    '🍪', '🍩', '🧁', '🍮', '🍬', '🍞',
+    '🐰', '🐥', '🐧', '🐢', '🐌', '🐞', '🐝', '🐙', '🐳', '🐟', '🦔', '🦦',
+    '🧸', '🧶', '🧦', '🎈', '🎀', '🎧', '🛸', '🪐', '⭐', '⛄',
+    // ちょっと変化球
+    '👻', '👽', '👾', '🤖', '🦑', '🦞', '🐡', '🦕', '🦥', '🦴',
+    '🥡', '🍥', '🍤', '🧃', '🧅', '🧻', '🪑', '🧲', '📎', '🛁'
+  ];
+
   // 解錠まで本文を隠す（ゲートだけ表示）
   var style = document.createElement('style');
   style.textContent =
@@ -31,9 +43,17 @@
     'border-radius:2px;color:#000;background:#fff;padding:0 10px;}' +
     '#ma-gate input[type="password"]{border:1px solid #000;}' +
     '#ma-gate input[type="password"]::placeholder{color:#bdbdbd;}' +
+    // 本物の文字は透明にして、上に絵文字を重ねる
+    '#ma-gate .ma-gate-field{position:relative;display:block;}' +
+    '#ma-gate .has-value input{color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;}' +
+    '#ma-gate .has-value input::selection{background:transparent;}' +
+    '#ma-gate .ma-gate-emoji{position:absolute;inset:0 10px;overflow:hidden;white-space:nowrap;' +
+    'line-height:40px;font-size:18px;letter-spacing:2px;pointer-events:none;user-select:none;-webkit-user-select:none;' +
+    'font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}' +
     '#ma-gate input[type="submit"]{width:85px;padding:0;background:#000;color:#fff;' +
     'border:1px solid #000;cursor:pointer;letter-spacing:0.08em;}' +
     '@media (max-width:500px){#ma-gate form{grid-template-columns:160px auto;}' +
+    '#ma-gate .ma-gate-emoji{font-size:16px;letter-spacing:1px;}' +
     '#ma-gate input[type="submit"]{width:80px;}}';
   document.head.appendChild(style);
 
@@ -51,7 +71,10 @@
       '<div class="ma-gate-wrapper">' +
       '<p id="ma-gate-msg">Please enter the password \uD83D\uDD10</p>' +
       '<form id="ma-gate-form" autocomplete="off">' +
-      '<input type="password" placeholder="password" id="ma-gate-input" inputmode="numeric" autocomplete="off">' +
+      '<span class="ma-gate-field">' +
+      '<input type="password" placeholder="password" aria-label="password" id="ma-gate-input" inputmode="numeric" autocomplete="off">' +
+      '<span class="ma-gate-emoji" aria-hidden="true"></span>' +
+      '</span>' +
       '<input type="submit" value="GO" id="ma-gate-btn">' +
       '</form>' +
       '</div>';
@@ -62,6 +85,27 @@
     var form = g.querySelector('form');
     var input = g.querySelector('#ma-gate-input');
     var msg = g.querySelector('#ma-gate-msg');
+    var field = g.querySelector('.ma-gate-field');
+    var layer = g.querySelector('.ma-gate-emoji');
+    var shown = [];
+
+    // 入力の文字数に合わせて絵文字を増減する（同じものは連続させない）
+    function syncEmoji() {
+      var n = input.value.length;
+      shown.length = Math.min(shown.length, n);
+      while (shown.length < n) {
+        var e;
+        do { e = EMOJI[Math.floor(Math.random() * EMOJI.length)]; }
+        while (e === shown[shown.length - 1]);
+        shown.push(e);
+      }
+      layer.textContent = shown.join('');
+      field.classList.toggle('has-value', n > 0);
+      layer.scrollLeft = layer.scrollWidth; // 長い時は最新の文字が見えるように
+    }
+    input.addEventListener('input', syncEmoji);
+    input.addEventListener('change', syncEmoji);
+    syncEmoji();
     input.focus();
 
     form.addEventListener('submit', async function (ev) {
@@ -75,6 +119,7 @@
       } else {
         msg.innerHTML = 'Wrong password. Try again \uD83C\uDF00';
         input.value = '';
+        syncEmoji();
         input.focus();
       }
     });
