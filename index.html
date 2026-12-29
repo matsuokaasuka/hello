@@ -724,19 +724,39 @@
     return css;
   }
 
-  /* ---- デフォルト背景色: 彩度高めのビビッドで、普段あまり使わない色からランダム ---- */
-  // (#03ff33級の、全面だと目がチカチカする黄緑〜緑〜黄の蛍光色は入れない)
-  const DEFAULT_COLORS = [
-    [255,   0, 144], // shocking pink
-    [  0, 240, 255], // electric cyan
-    [157,   0, 255], // poison purple
-    [255,  61,   0], // vermilion
-    [ 36,   0, 255], // hyper blue
-    [255,   0, 212], // magenta
-    [  0, 255, 200]  // neon mint
-  ];
-  const initial = DEFAULT_COLORS[Math.floor(Math.random() * DEFAULT_COLORS.length)];
-  knob.style.background = setColors(initial);
+  /* ---- デフォルト背景色: 開くたびに色相・彩度・明度をランダムに作る ----
+     全面だと目がチカチカする蛍光色(#03ff33級)と、濁った色は出ないように、
+     黄〜緑の色相だけ別の範囲から選ぶ */
+  function randomBg() {
+    const between = (a, b) => a + Math.random() * (b - a);
+    const h = Math.random() * 360;
+    let s, l;
+    if (h >= 42 && h < 62) {          // 黄: 暗いと濁り、鮮やかすぎるとまぶしいので、やわらかい黄だけ
+      s = between(0.75, 0.88); l = between(0.62, 0.72);
+    } else if (h >= 62 && h < 110) {  // 黄緑: やわらかく明るい方だけ
+      s = between(0.56, 0.72); l = between(0.62, 0.70);
+    } else if (h >= 110 && h < 165) { // 緑: 淡い緑か、深い緑
+      if (Math.random() < 0.5) { s = between(0.45, 0.65); l = between(0.62, 0.74); }
+      else { s = between(0.65, 0.90); l = between(0.24, 0.34); }
+    } else if (h >= 165 && h < 200) { // ミント〜水色: 明るさを少し抑える
+      s = between(0.65, 0.90); l = between(0.45, 0.62);
+    } else {                          // 青〜紫〜ピンク〜赤〜橙: 鮮やかに
+      s = between(0.80, 1.00); l = between(0.46, 0.66);
+    }
+    return hslToRgb(h / 360, s, l);
+  }
+  // 本文の文字が読みやすい(コントラスト比4.5以上)色が出るまで引き直す
+  function fgContrast(base) {
+    const fg = document.documentElement.style.getPropertyValue('--fg').match(/\d+/g).map(Number);
+    const a = luminance(fg), b = luminance(base);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  }
+  let initial;
+  for (let i = 0; i < 50; i++) {
+    initial = randomBg();
+    knob.style.background = setColors(initial);
+    if (fgContrast(initial) >= 4.5) break;
+  }
 
   const LIGHT_MAX = 0.85;    // 白/黒への最大ミックス率
   const KNOB_HALF = 8.5;     // ノブの半径(枠込み・概算)
