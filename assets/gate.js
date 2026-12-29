@@ -58,7 +58,10 @@
     'line-height:40px;font-size:15px;letter-spacing:2px;pointer-events:none;user-select:none;-webkit-user-select:none;' +
     'font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}' +
     '#ma-gate input[type="submit"]{width:100%;-webkit-appearance:none;appearance:none;padding:0;background:#000;color:#fff;' +
-    'border:1px solid #000;cursor:pointer;letter-spacing:0.08em;}';
+    'border:1px solid #000;cursor:pointer;letter-spacing:0.08em;}' +
+    // GOのホバー: スクロールバーと同じ色の箱 + それに合う色付きの文字（スマホは押している間）
+    '@media (hover:hover){#ma-gate input[type="submit"]:hover{background:var(--go-bg,#000);border-color:var(--go-bg,#000);color:var(--go-fg,#fff);}}' +
+    '#ma-gate input[type="submit"]:active{background:var(--go-bg,#000);border-color:var(--go-bg,#000);color:var(--go-fg,#fff);}';
   document.head.appendChild(style);
 
   async function sha256(str) {
@@ -66,6 +69,61 @@
     return Array.prototype.map.call(new Uint8Array(buf), function (b) {
       return b.toString(16).padStart(2, '0');
     }).join('');
+  }
+
+  /* ---- GOホバーの文字色 ---- */
+  function lum(c) {
+    var f = c.map(function (v) {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+  }
+  function contrast(a, b) {
+    var x = lum(a), y = lum(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  function hueOf(c) {
+    var max = Math.max.apply(null, c), min = Math.min.apply(null, c), d = max - min;
+    if (d < 8) return Math.random() * 360; // グレーの時は色相がないのでランダム
+    var h = max === c[0] ? (c[1] - c[2]) / d : max === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4;
+    return (h * 60 + 360) % 360;
+  }
+  function hsl(h, s, l) {
+    return [0, 8, 4].map(function (n) {
+      var k = (n + h / 30) % 12;
+      return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+    });
+  }
+  // 読みやすさ（コントラスト比4.5以上）を満たす中で、いちばん鮮やかな色を選ぶ。
+  // 白や黒に見える色は候補から外し、中間の明るさで届かない時だけ基準を少しずつ下げる
+  function textColorFor(bg) {
+    var base = hueOf(bg);
+    for (var min = 4.5; min >= 3; min -= 0.25) {
+      var best = null;
+      for (var shift = 45; shift <= 315; shift += 15) {
+        for (var l = 0.1; l <= 0.901; l += 0.02) {
+          var c = hsl((base + shift) % 360, 1, l);
+          var chroma = Math.max.apply(null, c) - Math.min.apply(null, c);
+          if (chroma < 90 || contrast(c, bg) < min) continue;
+          if (!best || chroma > best.chroma) best = { chroma: chroma, c: c };
+        }
+      }
+      if (best) return best.c;
+    }
+    return null;
+  }
+  function setGoColors(g) {
+    var probe = document.createElement('i');
+    probe.style.color = 'var(--sb-thumb, #bbb)';
+    g.appendChild(probe);
+    var m = getComputedStyle(probe).color.match(/[\d.]+/g);
+    g.removeChild(probe);
+    if (!m) return;
+    var bg = m.slice(0, 3).map(Number), fg = textColorFor(bg);
+    if (!fg) return;
+    g.style.setProperty('--go-bg', 'rgb(' + bg.join(',') + ')');
+    g.style.setProperty('--go-fg', 'rgb(' + fg.join(',') + ')');
   }
 
   function build() {
@@ -83,6 +141,7 @@
       '</form>' +
       '</div>';
     document.body.appendChild(g);
+    setGoColors(g);
     // 保険: フォントの読み込みに失敗しても、4秒後には必ず表示する
     setTimeout(function () { g.classList.add('is-shown'); }, 4000);
 
