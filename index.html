@@ -311,8 +311,8 @@
     text-decoration: underline;
   }
 
-  .works-tree a:hover {
-    text-decoration: none;
+  @media (hover: hover) {
+    .works-tree a:hover { text-decoration: none; }
   }
 
   /* コピー完了: 黒背景+COPIED! */
@@ -1010,17 +1010,21 @@
     }
   });
 
+  // マウス環境: ホバーで背景プレビュー。タッチ環境: 案件名のタップで即その案件ページへ
+  const canHover = window.matchMedia('(hover: hover)').matches;
   let projectHoverActive = false;
-  worksTree.querySelectorAll('a').forEach(function(link) {
-    link.addEventListener('mouseenter', function() {
-      projectHoverActive = true;
-      fillWithProject(link.getAttribute('href'), link.textContent);
+  if (canHover) {
+    worksTree.querySelectorAll('a').forEach(function(link) {
+      link.addEventListener('mouseenter', function() {
+        projectHoverActive = true;
+        fillWithProject(link.getAttribute('href'), link.textContent);
+      });
+      link.addEventListener('mouseleave', function() {
+        projectHoverActive = false;
+        restoreBlocks();
+      });
     });
-    link.addEventListener('mouseleave', function() {
-      projectHoverActive = false;
-      restoreBlocks();
-    });
-  });
+  }
 </script>
 
 </body>
