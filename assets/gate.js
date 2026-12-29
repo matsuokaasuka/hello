@@ -21,10 +21,13 @@
     'display:grid;place-items:center;padding:0 16px;box-sizing:border-box;' +
     'font-family:"redaction","dnp-shuei-gothic-gin-std","Noto Sans JP","Yu Gothic Medium",sans-serif;' +
     'font-weight:400;letter-spacing:0.08em;color:#000;}' +
-    '#ma-gate .ma-gate-wrapper{filter:url(#distortion-light);}' +
+    // フォント読み込み完了まで非表示 → フェードイン（本文と同じ wf-active / wf-inactive を利用）
+    '#ma-gate .ma-gate-wrapper{filter:url(#distortion-light);opacity:0;}' +
+    '.wf-active #ma-gate .ma-gate-wrapper,.wf-inactive #ma-gate .ma-gate-wrapper,' +
+    '#ma-gate.is-shown .ma-gate-wrapper{opacity:1;transition:opacity 0.3s ease;}' +
     '#ma-gate p{text-align:center;font-size:16px;margin:0 0 20px;word-break:break-word;}' +
     '#ma-gate form{display:grid;grid-template-columns:200px auto;grid-column-gap:5px;}' +
-    '#ma-gate input{font-size:16px;font-weight:400;width:100%;height:40px;box-sizing:border-box;' +
+    '#ma-gate input{font-family:inherit;font-size:16px;font-weight:400;width:100%;height:40px;box-sizing:border-box;' +
     'border-radius:2px;color:#000;background:#fff;padding:0 10px;}' +
     '#ma-gate input[type="password"]{border:1px solid #000;}' +
     '#ma-gate input[type="password"]::placeholder{color:#bdbdbd;}' +
@@ -53,6 +56,8 @@
       '</form>' +
       '</div>';
     document.body.appendChild(g);
+    // 保険: フォントの読み込みに失敗しても、4秒後には必ず表示する
+    setTimeout(function () { g.classList.add('is-shown'); }, 4000);
 
     var form = g.querySelector('form');
     var input = g.querySelector('#ma-gate-input');
