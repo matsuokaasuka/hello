@@ -751,12 +751,16 @@
     const a = luminance(fg), b = luminance(base);
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   }
-  let initial;
-  for (let i = 0; i < 50; i++) {
-    initial = randomBg();
-    knob.style.background = setColors(initial);
-    if (fgContrast(initial) >= 4.5) break;
+  function applyRandomBg() {
+    let base;
+    for (let i = 0; i < 50; i++) {
+      base = randomBg();
+      knob.style.background = setColors(base);
+      if (fgContrast(base) >= 4.5) break;
+    }
+    return base;
   }
+  const initial = applyRandomBg();
 
   const LIGHT_MAX = 0.85;    // 白/黒への最大ミックス率
   const KNOB_HALF = 8.5;     // ノブの半径(枠込み・概算)
@@ -780,6 +784,13 @@
   }
   placeKnob(initial);
 
+  // 別タブに移ったら、見えないうちに次の色へ変えておく(戻った時にちらつかない)。
+  // カラーバーで自分で色を選んだ人の色は、そのまま残す
+  let userPicked = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !userPicked) placeKnob(applyRandomBg());
+  });
+
   function pick(clientX, clientY) {
     const rect = spectrum.getBoundingClientRect();
     const t = (clientX - rect.left) / rect.width;
@@ -801,6 +812,7 @@
   let dragging = false;
   spectrum.addEventListener('pointerdown', (e) => {
     dragging = true;
+    userPicked = true;
     spectrum.setPointerCapture(e.pointerId);
     pick(e.clientX, e.clientY);
   });

@@ -142,6 +142,10 @@
       '</div>';
     document.body.appendChild(g);
     setGoColors(g);
+    // 別タブから戻ると背景色が変わるので、GOの色も合わせ直す
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && g.parentNode) setGoColors(g);
+    });
     // 保険: フォントの読み込みに失敗しても、4秒後には必ず表示する
     setTimeout(function () { g.classList.add('is-shown'); }, 4000);
 
