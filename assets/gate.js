@@ -37,11 +37,17 @@
     '#ma-gate .ma-gate-wrapper{filter:url(#distortion-light);opacity:0;}' +
     '.wf-active #ma-gate .ma-gate-wrapper,.wf-inactive #ma-gate .ma-gate-wrapper,' +
     '#ma-gate.is-shown .ma-gate-wrapper{opacity:1;transition:opacity 0.3s ease;}' +
-    '#ma-gate p{text-align:center;font-size:16px;margin:0 0 20px;word-break:break-word;}' +
-    '#ma-gate form{display:grid;grid-template-columns:200px auto;grid-column-gap:5px;}' +
+    // 横幅は上のテキストに合わせ、入力欄＋GOをその幅にぴったり収める
+    '#ma-gate .ma-gate-wrapper{width:max-content;}' +
+    '#ma-gate p{text-align:center;font-size:16px;margin:0 -0.08em 20px 0;white-space:nowrap;}' +
+    '#ma-gate form{display:grid;grid-template-columns:minmax(0,1fr) 60px;grid-column-gap:5px;width:0;min-width:100%;}' +
     '#ma-gate input{font-family:inherit;font-size:16px;font-weight:400;width:100%;height:40px;box-sizing:border-box;' +
     'border-radius:2px;color:#000;background:#fff;padding:0 10px;}' +
     '#ma-gate input[type="password"]{border:1px solid #000;}' +
+    // 選択中は標準の青い枠ではなく、黒の太線にする（内側に足すので位置はずれない）
+    '#ma-gate input:focus{outline:none;}' +
+    '#ma-gate input[type="password"]:focus{box-shadow:inset 0 0 0 1px #000;}' +
+    '#ma-gate input[type="submit"]:focus-visible{box-shadow:inset 0 0 0 2px #fff;}' +
     '#ma-gate input[type="password"]::placeholder{color:#bdbdbd;}' +
     // 本物の文字は透明にして、上に絵文字を重ねる
     '#ma-gate .ma-gate-field{position:relative;display:block;}' +
@@ -50,11 +56,9 @@
     '#ma-gate .ma-gate-emoji{position:absolute;inset:0 10px;overflow:hidden;white-space:nowrap;' +
     'line-height:40px;font-size:18px;letter-spacing:2px;pointer-events:none;user-select:none;-webkit-user-select:none;' +
     'font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}' +
-    '#ma-gate input[type="submit"]{width:85px;padding:0;background:#000;color:#fff;' +
+    '#ma-gate input[type="submit"]{width:100%;-webkit-appearance:none;appearance:none;padding:0;background:#000;color:#fff;' +
     'border:1px solid #000;cursor:pointer;letter-spacing:0.08em;}' +
-    '@media (max-width:500px){#ma-gate form{grid-template-columns:160px auto;}' +
-    '#ma-gate .ma-gate-emoji{font-size:16px;letter-spacing:1px;}' +
-    '#ma-gate input[type="submit"]{width:80px;}}';
+    '@media (max-width:500px){#ma-gate .ma-gate-emoji{font-size:16px;letter-spacing:1px;}}';
   document.head.appendChild(style);
 
   async function sha256(str) {
