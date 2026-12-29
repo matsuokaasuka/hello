@@ -14,17 +14,8 @@
 
   // 入力した文字の代わりに出す絵文字
   // （国旗・政治・宗教・お酒・武器・隠語を連想させるものは入れない）
-  var EMOJI = [
-    // iOS/Android とも古い端末から確実に表示できる定番だけ
-    '🌱', '🌷', '🌼', '🍀', '🍓', '🍋',
-    '🍊', '🥝', '🍇', '🍪', '🍩',
-    '🍮', '🍬', '🍞',
-    '🐰', '🐥', '🐧', '🐢', '🐌', '🐞',
-    '🐝', '🐙', '🐳', '🐟', '🐡', '🐠',
-    '🦈', '🦑',
-    '🎈', '🎀', '🎧', '⭐', '⛄', '🌟',
-    '🍥', '🍤', '📎', '🛁', '🍰', '🍭'
-  ];
+  // 入力した数字に対応する絵文字（0〜9）。語呂・数・形で対応
+  var DIGITS = ['🍩','🍓','🍖','☀️','🍀','✋','🎸','🎰','🐝','🥒'];
 
   // 解錠まで本文を隠す（ゲートだけ表示）
   var style = document.createElement('style');
@@ -158,20 +149,15 @@
     var msg = g.querySelector('#ma-gate-msg');
     var field = g.querySelector('.ma-gate-field');
     var layer = g.querySelector('.ma-gate-emoji');
-    var shown = [];
-
-    // 入力の文字数に合わせて絵文字を増減する（同じものは連続させない）
+    // 入力した数字を、対応する絵文字に置き換えて表示する
     function syncEmoji() {
-      var n = input.value.length;
-      shown.length = Math.min(shown.length, n);
-      while (shown.length < n) {
-        var e;
-        do { e = EMOJI[Math.floor(Math.random() * EMOJI.length)]; }
-        while (e === shown[shown.length - 1]);
-        shown.push(e);
+      var v = input.value, out = '';
+      for (var i = 0; i < v.length; i++) {
+        var d = v.charCodeAt(i) - 48;
+        out += (d >= 0 && d <= 9) ? DIGITS[d] : '\u2022'; // 数字以外は中点
       }
-      layer.textContent = shown.join('');
-      field.classList.toggle('has-value', n > 0);
+      layer.textContent = out;
+      field.classList.toggle('has-value', v.length > 0);
       // 桁が増えて溢れた時だけ最新を右端に。溢れていなければ左から表示（真っ白防止）
       layer.scrollLeft = layer.scrollWidth > layer.clientWidth ? layer.scrollWidth : 0;
     }
