@@ -59,7 +59,7 @@
     'font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}' +
     '#ma-gate input[type="submit"]{width:100%;-webkit-appearance:none;appearance:none;padding:0;background:#000;color:#fff;' +
     'border:1px solid #000;cursor:pointer;letter-spacing:0.08em;}' +
-    // GOのホバー: スクロールバーと同じ色の箱 + それに合う色付きの文字（スマホは押している間）
+    // GOのホバー: 画面右端に見えている色（ページの背景色）の箱 + それに合う色付きの文字（スマホは押している間）
     '@media (hover:hover){#ma-gate input[type="submit"]:hover{background:var(--go-bg,#000);border-color:var(--go-bg,#000);color:var(--go-fg,#fff);}}' +
     '#ma-gate input[type="submit"]:active{background:var(--go-bg,#000);border-color:var(--go-bg,#000);color:var(--go-fg,#fff);}';
   document.head.appendChild(style);
@@ -115,7 +115,7 @@
   }
   function setGoColors(g) {
     var probe = document.createElement('i');
-    probe.style.color = 'var(--sb-thumb, #bbb)';
+    probe.style.color = 'var(--bg, var(--sb-thumb, #bbb))'; // 下層は背景が白なのでグレー
     g.appendChild(probe);
     var m = getComputedStyle(probe).color.match(/[\d.]+/g);
     g.removeChild(probe);
