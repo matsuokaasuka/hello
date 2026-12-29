@@ -55,7 +55,7 @@
     '#ma-gate .has-value input{color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;}' +
     '#ma-gate .has-value input::selection{background:transparent;}' +
     '#ma-gate .ma-gate-emoji{position:absolute;inset:0 10px;overflow:hidden;white-space:nowrap;' +
-    'line-height:40px;font-size:15px;letter-spacing:2px;pointer-events:none;user-select:none;-webkit-user-select:none;' +
+    'line-height:40px;font-size:12px;letter-spacing:2px;pointer-events:none;user-select:none;-webkit-user-select:none;' +
     'font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}' +
     '#ma-gate input[type="submit"]{width:100%;-webkit-appearance:none;appearance:none;padding:0;background:#000;color:#fff;' +
     'border:1px solid #000;cursor:pointer;letter-spacing:0.08em;}' +
