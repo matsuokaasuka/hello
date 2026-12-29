@@ -40,6 +40,7 @@
     // 横幅は上のテキストに合わせ、入力欄＋GOをその幅にぴったり収める
     '#ma-gate .ma-gate-wrapper{width:max-content;}' +
     '#ma-gate p{text-align:center;font-size:16px;margin:0 -0.08em 20px 0;white-space:nowrap;}' +
+    '#ma-gate p.is-wrong{letter-spacing:0.051em;margin-right:-0.051em;}' + // 最初の文と同じ幅に収める
     '#ma-gate form{display:grid;grid-template-columns:minmax(0,1fr) 60px;grid-column-gap:5px;width:0;min-width:100%;}' +
     '#ma-gate input{font-family:inherit;font-size:16px;font-weight:400;width:100%;height:40px;box-sizing:border-box;' +
     'border-radius:2px;color:#000;background:#fff;padding:0 10px;}' +
@@ -54,11 +55,10 @@
     '#ma-gate .has-value input{color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;}' +
     '#ma-gate .has-value input::selection{background:transparent;}' +
     '#ma-gate .ma-gate-emoji{position:absolute;inset:0 10px;overflow:hidden;white-space:nowrap;' +
-    'line-height:40px;font-size:18px;letter-spacing:2px;pointer-events:none;user-select:none;-webkit-user-select:none;' +
+    'line-height:40px;font-size:15px;letter-spacing:2px;pointer-events:none;user-select:none;-webkit-user-select:none;' +
     'font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}' +
     '#ma-gate input[type="submit"]{width:100%;-webkit-appearance:none;appearance:none;padding:0;background:#000;color:#fff;' +
-    'border:1px solid #000;cursor:pointer;letter-spacing:0.08em;}' +
-    '@media (max-width:500px){#ma-gate .ma-gate-emoji{font-size:16px;letter-spacing:1px;}}';
+    'border:1px solid #000;cursor:pointer;letter-spacing:0.08em;}';
   document.head.appendChild(style);
 
   async function sha256(str) {
@@ -121,6 +121,10 @@
         g.parentNode.removeChild(g);
         style.parentNode.removeChild(style);
       } else {
+        // 横幅を最初の大きさで固定し、上のテキストだけ変える
+        var wrap = g.querySelector('.ma-gate-wrapper');
+        if (!wrap.style.width) wrap.style.width = wrap.getBoundingClientRect().width + 'px';
+        msg.className = 'is-wrong';
         msg.innerHTML = 'Wrong password. Try again \uD83C\uDF00';
         input.value = '';
         syncEmoji();
